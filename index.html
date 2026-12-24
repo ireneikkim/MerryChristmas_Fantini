@@ -68,14 +68,18 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   // Some Android browsers read viewport-fit only when it changes, and leave a blank strip beside the camera:
   // set it again once full screen has begun.
   const vp=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,viewport-fit=';
-  const cover=()=>{if(!isFull())return;vp.content=base+'auto';setTimeout(()=>{vp.content=base+'cover';setTimeout(fit,300)},120)};
-  const mode=()=>{$('full').textContent=isFull()?'Exit full screen':'Full screen';$('full').hidden=!ask&&!kakao};
+  const cover=()=>{if(!isFull())return;vp.content=base+'auto';setTimeout(()=>{vp.content=base+'cover';setTimeout(()=>{fit();mode();if(strip())show()},500)},120)};
+  // Full screen but shorter than the display: this browser keeps the camera strip blank. Offer Chrome, which fills it.
+  const android=/Android/i.test(navigator.userAgent);
+  const strip=()=>android&&isFull()&&screen.height-innerHeight>12;
+  const chrome=()=>{const u=location.href.split('#')[0];location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'};
+  const mode=()=>{$('full').textContent=strip()?'Open in Chrome':isFull()?'Exit full screen':'Full screen';$('full').hidden=!ask&&!kakao};
   if(ask)$('start').textContent='Tap for full screen';
   $('stage').addEventListener('click',e=>{
     if(!begun){begun=true;$('start').classList.add('off');v.muted=false;want=true;go();enter();label();if(!ask)show();return}
     show();
   });
-  $('full').onclick=()=>{if(isFull())leave();else if(ask)enter();else if(kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+  $('full').onclick=()=>{if(strip())chrome();else if(isFull())leave();else if(ask)enter();else if(kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
   ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>{mode();fit();cover();if(!isFull())show()}));
   mode();
   ['play','pause','volumechange'].forEach(e=>v.addEventListener(e,label));
