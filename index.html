@@ -88,5 +88,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   mode();
   ['play','pause','volumechange'].forEach(e=>v.addEventListener(e,label));
   fit();label();
+  // Try to move to Chrome before any touch; if the browser refuses, the first touch above still does it.
+  // Only once the page has loaded: an earlier jump would cut the loading short. If it was refused, make sure the video still runs.
+  if(hop)addEventListener('load',()=>setTimeout(()=>{chrome();setTimeout(()=>{if(want&&!document.hidden&&(v.paused||v.readyState<3)){cur=null;fit()}},1800)},200));
 }
 </script></body></html>
