@@ -44,7 +44,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     const c=cuts.reduce((a,b)=>Math.abs(Math.log(b.w/b.h/r))<Math.abs(Math.log(a.w/a.h/r))?b:a);
     if(c!==cur){
       const t=v.currentTime||0;cur=c;
-      v.poster=c.n+'.jpg?v=2';$('back').style.backgroundImage=`url(${c.n}.jpg?v=2)`;v.src=c.n+'.mp4?v=2';
+      v.poster=c.n+'.jpg?v=3';$('back').style.backgroundImage=`url(${c.n}.jpg?v=3)`;v.src=c.n+'.mp4?v=3';
       v.addEventListener('loadedmetadata',()=>{if(t)v.currentTime=t;if(want)go()},{once:true});
     }
     const s=Math.min(Math.max(W/c.w,H/c.h),W/c.w/(1-c.x),H/c.h/(1-c.y));
