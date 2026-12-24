@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#0b1a14;overflow:hidden}
 video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
 #bar{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;transition:opacity .4s}
 #start{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;padding:0 24px;min-height:50px;border-radius:25px;transition:opacity .4s}
+#start.sig{opacity:0;pointer-events:none}
 .off{opacity:0;pointer-events:none;visibility:hidden}
 button{min-height:44px;padding:0 18px;border:1px solid #f3dfa488;border-radius:22px;background:#0b1a14b8;color:#f8e3b0;font:600 17px 'Cormorant Garamond',serif;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -44,7 +45,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     const c=cuts.reduce((a,b)=>Math.abs(Math.log(b.w/b.h/r))<Math.abs(Math.log(a.w/a.h/r))?b:a);
     if(c!==cur){
       const t=v.currentTime||0;cur=c;
-      v.poster=c.n+'.jpg?v=9';$('back').style.backgroundImage=`url(${c.n}.jpg?v=9)`;v.src=c.n+'.mp4?v=9';
+      v.poster=c.n+'.jpg?v=10';$('back').style.backgroundImage=`url(${c.n}.jpg?v=10)`;v.src=c.n+'.mp4?v=10';
       v.addEventListener('loadedmetadata',()=>{if(t)v.currentTime=t;if(want)go()},{once:true});
     }
     const s=Math.min(Math.max(W/c.w,H/c.h),W/c.w/(1-c.x),H/c.h/(1-c.y));
@@ -54,6 +55,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     v.style.maskImage=g;v.style.webkitMaskImage=g;
   }
   addEventListener('resize',fit);
+  // the signature is written at the foot of the picture: keep the button off it
+  v.addEventListener('timeupdate',()=>$('start').classList.toggle('sig',v.currentTime>8.4&&cur&&cur.n!=='land'));
   $('play').onclick=()=>{want=v.paused;want?go():v.pause()};
   $('snd').onclick=()=>{v.muted=!v.muted;if(!v.muted&&v.paused){want=true;go()}label()};
   // Full screen and sound are both only allowed from a touch, so the first touch starts them together.
