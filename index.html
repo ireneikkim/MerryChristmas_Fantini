@@ -65,6 +65,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   const leave=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
   let begun=false,timer;
   const show=()=>{$('bar').classList.remove('off');clearTimeout(timer);timer=setTimeout(()=>$('bar').classList.add('off'),3500)};
+  // Some Android browsers read viewport-fit only when it changes, and leave a blank strip beside the camera:
+  // set it again once full screen has begun.
+  const vp=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,viewport-fit=';
+  const cover=()=>{if(!isFull())return;vp.content=base+'auto';setTimeout(()=>{vp.content=base+'cover';setTimeout(fit,300)},120)};
   const mode=()=>{$('full').textContent=isFull()?'Exit full screen':'Full screen';$('full').hidden=!ask&&!kakao};
   if(ask)$('start').textContent='Tap for full screen';
   $('stage').addEventListener('click',e=>{
@@ -72,7 +76,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     show();
   });
   $('full').onclick=()=>{if(isFull())leave();else if(ask)enter();else if(kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
-  ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>{mode();fit();if(!isFull())show()}));
+  ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>{mode();fit();cover();if(!isFull())show()}));
   mode();
   ['play','pause','volumechange'].forEach(e=>v.addEventListener(e,label));
   fit();label();
