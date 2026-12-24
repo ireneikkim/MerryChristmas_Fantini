@@ -72,10 +72,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   // Full screen but shorter than the display: this browser keeps the camera strip blank. Offer Chrome, which fills it.
   const android=/Android/i.test(navigator.userAgent);
   const strip=()=>android&&isFull()&&screen.height-innerHeight>12;
-  const chrome=()=>{const u=location.href.split('#')[0];location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'};
+  const chrome=()=>{const t=new URL(location.href);t.hash='';t.searchParams.set('full','1');const u=t.href;location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'};
+  // Samsung Internet and windows opened inside another app keep that strip, so there the first touch goes straight to Chrome.
+  // full=1 marks a page that has already been sent on (or has no Chrome to go to), so it is never sent twice.
+  const hop=android&&!/[?&]full=1/.test(location.search)&&(/SamsungBrowser/i.test(navigator.userAgent)||/^android-app:/.test(document.referrer));
   const mode=()=>{$('full').textContent=strip()?'Open in Chrome':isFull()?'Exit full screen':'Full screen';$('full').hidden=!ask&&!kakao};
   if(ask)$('start').textContent='Tap for full screen';
   $('stage').addEventListener('click',e=>{
+    if(!begun&&hop){chrome();return}
     if(!begun){begun=true;$('start').classList.add('off');v.muted=false;want=true;go();enter();label();if(!ask)show();return}
     show();
   });
