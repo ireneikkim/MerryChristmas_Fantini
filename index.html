@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Merry Christmas, Edizione</title>
+<meta name="description" content="A special edition for your Christmas">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="A special edition for your Christmas">
+<meta property="og:url" content="https://ireneikkim.github.io/MerryChristmas_Fantini/">
+<meta property="og:image" content="https://ireneikkim.github.io/MerryChristmas_Fantini/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1a14">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap');
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1a14;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden}
+#back{position:absolute;inset:-8%;background:center/cover;filter:blur(38px) brightness(.3) saturate(.8)}
+video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
+#bar{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+button{min-height:44px;padding:0 18px;border:1px solid #f3dfa488;border-radius:22px;background:#0b1a14b8;color:#f8e3b0;font:500 15px 'Noto Serif KR',serif;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style></head><body>
+<div id="stage"><div id="back"></div>
+<video id="v" muted loop playsinline preload="auto" aria-label="트리와 와인이 나오는 크리스마스 영상"></video>
+<div id="bar"><button id="play">멈춤</button><button id="snd">소리 켜기</button></div></div>
+<script>
+{
+  // cut: file, size, and how much may be cropped (across, down) before the lettering is at risk
+  const cuts=[{n:'tall',w:1080,h:2520,x:.14,y:.10},{n:'phone',w:1080,h:1920,x:.15,y:.08},{n:'wide',w:1640,h:1820,x:.22,y:.03},{n:'land',w:1920,h:1080,x:.05,y:.07}];
+  const $=i=>document.getElementById(i),v=$('v'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let cur=null,want=!still;
+  const go=()=>{const p=v.play();if(p)p.catch(()=>label())};
+  const label=()=>{$('play').textContent=v.paused?'재생':'멈춤';$('snd').textContent=v.muted?'소리 켜기':'소리 끄기'};
+  function fit(){
+    const W=innerWidth,H=innerHeight,r=W/H;if(!W||!H)return;
+    const c=cuts.reduce((a,b)=>Math.abs(Math.log(b.w/b.h/r))<Math.abs(Math.log(a.w/a.h/r))?b:a);
+    if(c!==cur){
+      const t=v.currentTime||0;cur=c;
+      v.poster=c.n+'.jpg';$('back').style.backgroundImage=`url(${c.n}.jpg)`;v.src=c.n+'.mp4';
+      v.addEventListener('loadedmetadata',()=>{if(t)v.currentTime=t;if(want)go()},{once:true});
+    }
+    const s=Math.min(Math.max(W/c.w,H/c.h),W/c.w/(1-c.x),H/c.h/(1-c.y));
+    const w=c.w*s,h=c.h*s;v.style.width=Math.ceil(w)+'px';v.style.height=Math.ceil(h)+'px';
+    const m=w<W-1?'to right':h<H-1?'to bottom':'';
+    const g=m?`linear-gradient(${m},transparent,#000 9%,#000 91%,transparent)`:'none';
+    v.style.maskImage=g;v.style.webkitMaskImage=g;
+  }
+  addEventListener('resize',fit);
+  $('play').onclick=()=>{want=v.paused;want?go():v.pause()};
+  $('snd').onclick=()=>{v.muted=!v.muted;if(!v.muted&&v.paused){want=true;go()}label()};
+  // browsers only allow sound after a touch: the first touch anywhere turns it on
+  $('stage').addEventListener('click',e=>{if(e.target.closest('button'))return;v.muted=!v.muted;want=true;go();label()});
+  ['play','pause','volumechange'].forEach(e=>v.addEventListener(e,label));
+  fit();label();
+}
+</script></body></html>
